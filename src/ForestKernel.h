@@ -6,7 +6,7 @@
 #include "Forest.h"
 #include "ApproxFeatures.h"
 
-namespace ranger {
+namespace okranger {
 
 class ForestKernel: public Forest {
 public:
@@ -54,6 +54,6 @@ private:
   size_t num_output_features = 0;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* FORESTKERNEL_H_ */

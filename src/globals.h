@@ -12,7 +12,7 @@ R package "ranger" under GPL3 license.
 #ifndef GLOBALS_H_
 #define GLOBALS_H_
 
-namespace ranger {
+namespace okranger {
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -110,6 +110,6 @@ const double STATUS_INTERVAL = 30.0;
 // Threshold for q value split method switch
 const double Q_THRESHOLD = 0.02;
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* GLOBALS_H_ */

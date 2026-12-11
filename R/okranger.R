@@ -62,7 +62,7 @@
 #' @param node.stats If \code{TRUE}, calculate and retain node statistics.
 #' @param seed Random seed. If \code{NULL}, a seed is generated.
 #'
-#' @return An object of class \code{"ranger"} containing the fitted model
+#' @return An object of class \code{"okranger"} containing the fitted model
 #'   information. When \code{write.forest = TRUE}, the fitted forest is
 #'   included. If \code{Phi} is supplied and \code{oob.error = TRUE}, the
 #'   result also contains OOB predictions and the OOB prediction error.
@@ -94,7 +94,11 @@
 #'   oob.error = FALSE, seed = 123
 #' )
 #' 
-#' @seealso \code{\link{ranger}}
+#' @seealso \code{\link{predict.okranger}}, \code{\link{getForestWeights}}
+#' @useDynLib okranger, .registration = TRUE
+#' @importFrom Rcpp evalCpp
+#' @importFrom stats predict
+#' @importFrom utils str
 #' @export
 okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001, 
                      num.trees = 500, mtry = NULL, write.forest = TRUE, 
@@ -176,7 +180,7 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
   
   .is_bool_scalar(write.forest, "write.forest")
   
-  # Set ranger regression defaults when NULL and reject explicit 0
+  # Set regression defaults when NULL and reject explicit 0
   if (is.null(min.node.size)) {
     min.node.size <- 5L
   } else {
@@ -259,7 +263,7 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
     seed <- .as_int_scalar(seed, "seed", kind = "nonnegative")
   }
   
-  ## Prepare data and rangerCpp arguments
+  ## Prepare data and okrangerCpp arguments
   independent.variable.names <- colnames(x)
   
   if (is.null(independent.variable.names) ||
@@ -282,7 +286,7 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
     covariate.levels <- lapply(x, levels)
   }
   
-  # Ranger's C++ interface receives numeric predictor and response matrices
+  # The native interface receives numeric predictor and response matrices
   x <- data.matrix(x)
   
   if (any(!is.finite(x))) {
@@ -357,9 +361,6 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
   
   compute.oob.error <- oob.error && identical(output.representation, "FEATURES")
   
-  # okranger supports data.frame predictors only, so use the dense matrix
-  sparse.x <- Matrix::Matrix(matrix(c(0, 0)))
-  use.sparse.data <- FALSE
   
   if (is.null(split.select.weights)) {
     split.select.weights <- list(c(0, 0))
@@ -412,8 +413,7 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
     use.always.split.variables <- TRUE
   }
   
-  result <- rangerCpp(
-    treetype = 10L,
+  result <- okrangerCpp(
     input_x = x,
     input_y = y.mat,
     variable_names = independent.variable.names,
@@ -423,7 +423,6 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
     seed = seed,
     num_threads = num.threads,
     write_forest = write.forest,
-    importance_mode_r = 0L,
     min_node_size = min.node.size,
     min_bucket = min.bucket,
     split_select_weights = split.select.weights,
@@ -432,39 +431,14 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
     use_always_split_variable_names = use.always.split.variables,
     prediction_mode = FALSE,
     loaded_forest = list(),
-    snp_data = as.matrix(0),
     sample_with_replacement = replace,
-    probability = FALSE,
-    unordered_variable_names = c("0", "0"),
-    use_unordered_variable_names = FALSE,
-    save_memory = FALSE,
-    splitrule_r = 9L,
-    case_weights = c(0, 0),
-    use_case_weights = FALSE,
-    class_weights = numeric(0),
     predict_all = FALSE,
     keep_inbag = keep.inbag,
     sample_fraction = as.numeric(sample.fraction),
-    alpha = 0.5,
-    minprop = 0.1,
-    poisson_tau = 1,
-    holdout = FALSE,
     prediction_type_r = 1L,
-    num_random_splits = 1L,
-    sparse_x = sparse.x,
-    use_sparse_data = use.sparse.data,
-    order_snps = FALSE,
     oob_error = compute.oob.error,
     max_depth = max.depth,
-    inbag = list(c(0, 0)),
-    use_inbag = FALSE,
-    regularization_factor = c(0, 0),
-    use_regularization_factor = FALSE,
-    regularization_usedepth = FALSE,
     node_stats = node.stats,
-    time_interest = c(0, 0),
-    use_time_interest = FALSE,
-    any_na = FALSE,
     approx_tolerance = approx.tolerance,
     output_representation = output.representation
   )
@@ -518,12 +492,12 @@ okranger <- function(Phi = NULL, K = NULL, x, approx.tolerance = 0.001,
     result$forest$num.output.features <-
       if (identical(output.representation, "FEATURES")) ncol(Phi) else 0L
     result$forest$covariate.levels <- covariate.levels
-    class(result$forest) <- "ranger.forest"
+    class(result$forest) <- "okranger.forest"
   }
   
   result$call <- match.call()
   result$importance.mode <- "none"
-  class(result) <- "ranger"
+  class(result) <- "okranger"
   return(result)
 }
 

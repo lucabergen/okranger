@@ -8,7 +8,7 @@
 #include "Data.h"
 #include "utility.h"
 
-namespace ranger {
+namespace okranger {
 
 void ForestKernel::initInternal() {
   if (output_representation != OUTPUT_REPRESENTATION_FEATURES && output_representation != OUTPUT_REPRESENTATION_GRAM) {
@@ -283,4 +283,4 @@ void ForestKernel::loadFromFileInternal(std::ifstream& infile) {
   throw std::logic_error("ForestKernel loading is not implemented yet.");
 }
 
-} // namespace ranger
+} // namespace okranger

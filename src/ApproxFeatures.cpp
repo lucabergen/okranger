@@ -18,7 +18,7 @@
 #define FCONE
 #endif
 
-namespace ranger {
+namespace okranger {
 namespace {
 
 size_t checkedProduct(size_t rows, size_t cols) {
@@ -170,4 +170,4 @@ ApproxFeatures approximateFromFeatures(
   return out;
 }
 
-} // namespace ranger
+} // namespace okranger

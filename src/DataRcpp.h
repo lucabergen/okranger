@@ -34,7 +34,7 @@ http://www.imbs-luebeck.de
 #include "utility.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 class DataRcpp: public Data {
 public:
@@ -93,6 +93,6 @@ private:
   Rcpp::NumericMatrix y;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* DATARCPP_H_ */

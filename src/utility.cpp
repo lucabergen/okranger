@@ -25,7 +25,7 @@
 #include "globals.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 void equalSplit(std::vector<uint>& result, uint start, uint end, uint num_parts) {
 
@@ -699,4 +699,4 @@ double mylgamma(double x) {
 
 }
 
-} // namespace ranger
+} // namespace okranger

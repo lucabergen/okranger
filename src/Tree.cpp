@@ -14,7 +14,7 @@
 #include "Tree.h"
 #include "utility.h"
 
-namespace ranger {
+namespace okranger {
 
 Tree::Tree() :
     mtry(0), num_samples(0), num_samples_oob(0), min_node_size(0), min_bucket(0), deterministic_varIDs(0), split_select_weights(0), case_weights(
@@ -651,4 +651,4 @@ void Tree::setManualInbag() {
   }
 }
 
-} // namespace ranger
+} // namespace okranger

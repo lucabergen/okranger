@@ -1,7 +1,7 @@
 ##' Compute forest weights
 ##'
 ##' Compute the forest weight matrix for query observations and the training
-##' observations of a fitted ranger forest. For query observations
+##' observations of a fitted okranger forest. For query observations
 ##' \eqn{x_1, \ldots, x_m}, the function returns an \eqn{m \times n} matrix
 ##' \eqn{W}, where \eqn{W_{ij} = w_j(x_i)} is the weight assigned to training
 ##' observation \eqn{j} for query observation \eqn{i}. Rows correspond to
@@ -16,7 +16,7 @@
 ##' each query observation was out of bag. This mode is restricted to the
 ##' training observations.
 ##'
-##' @param object A fitted object of class \code{ranger}. It must contain a
+##' @param object A fitted object of class \code{okranger}. It must contain a
 ##'   saved forest and in-bag counts (fit with \code{write.forest = TRUE} and
 ##'   \code{keep.inbag = TRUE}).
 ##' @param training.data The predictor data used to train \code{object}, in the
@@ -34,8 +34,8 @@ getForestWeights <- function(object, training.data,
                              new.data = NULL, oob = FALSE, num.threads = 2) {
   num.threads <- .as_int_scalar(num.threads, "num.threads", "nonnegative")
 
-  if (!inherits(object, "ranger")) {
-    stop("`object` must be a fitted ranger model.")
+  if (!inherits(object, "okranger")) {
+    stop("`object` must be a fitted okranger model.")
   }
   
   if (is.null(object$forest)) {

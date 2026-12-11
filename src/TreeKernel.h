@@ -7,7 +7,7 @@
 #include "globals.h"
 #include "Tree.h"
 
-namespace ranger {
+namespace okranger {
 
 class TreeKernel: public Tree {
 public:
@@ -59,7 +59,7 @@ private:
   void findBestSplitValueSmallQ(size_t nodeID, size_t varID,
     size_t num_samples_node, const std::vector<double>& sum_total,
     double& best_value, size_t& best_varID, double& best_score);
-  // Large-Q search using ranger's global unique-value indices
+  // Large-Q search using global unique-value indices
   void findBestSplitValueLargeQ(size_t nodeID, size_t varID,
     size_t num_samples_node, const std::vector<double>& sum_total,
     double& best_value, size_t& best_varID, double& best_score);
@@ -91,6 +91,6 @@ private:
   std::vector<double> sums;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* TREEKERNEL_H_ */

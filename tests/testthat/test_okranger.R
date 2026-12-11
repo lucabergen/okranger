@@ -82,6 +82,7 @@ test_that("oob.error = FALSE skips OOB outputs", {
 })
 
 test_that("okranger produces the same splits as ranger", {
+  skip_if_not_installed("ranger")
   
   n <- 30
   x <- data.frame(x1 = runif(n), x2 = runif(n))
@@ -92,7 +93,7 @@ test_that("okranger produces the same splits as ranger", {
                       node.stats = TRUE, keep.inbag = TRUE, seed = 123,
                       num.trees = 30)
   
-  fit_y <- ranger(y = y, x = x, 
+  fit_y <- ranger::ranger(y = y, x = x,
                   node.stats = TRUE, keep.inbag = TRUE, seed = 123,
                   num.trees = 30)
   
@@ -134,7 +135,42 @@ test_that("Gram input skips OOB outputs and predict refers to getForestWeights()
   expect_error(predict(fit, x), "getForestWeights()")
 })
 
+test_that("predict.all returns feature predictions for every tree", {
+  n <- 40
+  x <- data.frame(x1 = runif(n), x2 = rnorm(n))
+  Phi <- cbind(feature1 = x$x1 + x$x2, feature2 = x$x1^2)
+  fit <- okranger(Phi = Phi, x = x, num.trees = 7, seed = 123,
+                  verbose = FALSE)
+
+  pred_all <- predict(fit, data = x, predict.all = TRUE)
+  expect_equal(dim(pred_all$predictions), c(nrow(x), ncol(Phi), fit$num.trees))
+
+  pred <- predict(fit, data = x)
+  expect_equal(
+    apply(pred_all$predictions, c(1, 2), mean),
+    pred$predictions,
+    tolerance = 1e-12
+  )
+
+  single <- predict(fit, data = x[1, , drop = FALSE], predict.all = TRUE)
+  expect_equal(dim(single$predictions), c(1, ncol(Phi), fit$num.trees))
+})
+
+test_that("prediction rejects invalid types and missing predictors", {
+  x <- data.frame(x1 = runif(20), x2 = rnorm(20))
+  Phi <- cbind(x$x1, x$x2^2)
+  fit <- okranger(Phi = Phi, x = x, num.trees = 5, seed = 123,
+                  verbose = FALSE)
+
+  expect_error(predict(fit, data = x, type = "class"))
+  expect_error(
+    predict(fit, data = x[, "x1", drop = FALSE]),
+    "predictor variables used for fitting were not found"
+  )
+})
+
 test_that("Phi predictions equal regression forest predictions", {
+  skip_if_not_installed("ranger")
   
   n <- 100
   x <- matrix(rnorm(n*7,0,1),ncol = 7)
@@ -142,7 +178,7 @@ test_that("Phi predictions equal regression forest predictions", {
   x <- as.data.frame(x)
   Phi <- matrix(y, ncol = 1)
   
-  fit_y <- ranger(y = y, x = x, 
+  fit_y <- ranger::ranger(y = y, x = x,
                   write.forest = TRUE, keep.inbag = TRUE,
                   oob.error = TRUE, seed = 123)
   
@@ -174,6 +210,7 @@ test_that("Phi predictions equal regression forest predictions", {
 })
 
 test_that("Phi predictions equal probability forest predictions", {
+  skip_if_not_installed("ranger")
   
   n <- 100
   x <- matrix(rnorm(n * 7, 0, 1), ncol = 7)
@@ -188,7 +225,7 @@ test_that("Phi predictions equal probability forest predictions", {
                 numeric(length(y)))
   colnames(Phi) <- class_order
   
-  fit_prob <- ranger(y = y, x = x, probability = TRUE,
+  fit_prob <- ranger::ranger(y = y, x = x, probability = TRUE,
                      write.forest = TRUE, keep.inbag = TRUE,
                      oob.error = TRUE, seed = 123,
                      mtry = 7, min.node.size = 3, min.bucket = 1)  
@@ -226,6 +263,7 @@ test_that("Phi predictions equal probability forest predictions", {
 })
 
 test_that("Phi terminal nodes equal regression forest terminal nodes", {
+  skip_if_not_installed("ranger")
   
   n <- 100
   x <- matrix(rnorm(n*7,0,1),ncol = 7)
@@ -234,7 +272,7 @@ test_that("Phi terminal nodes equal regression forest terminal nodes", {
   Phi <- matrix(y, ncol = 1)
   K <- tcrossprod(Phi)
   
-  fit_y <- ranger(y = y, x = x, 
+  fit_y <- ranger::ranger(y = y, x = x,
                   write.forest = TRUE, keep.inbag = TRUE,
                   seed = 123)
   
@@ -261,7 +299,8 @@ test_that("Phi terminal nodes equal regression forest terminal nodes", {
                tolerance = 1e-10)
 })
 
-test_that("Phi terminal nodes equal probability forest terminal nodes", {
+test_that("Phi probability predictions equal probability forest predictions", {
+  skip_if_not_installed("ranger")
   
   n <- 100
   x <- matrix(rnorm(n * 7, 0, 1), ncol = 7)
@@ -276,7 +315,7 @@ test_that("Phi terminal nodes equal probability forest terminal nodes", {
                 numeric(length(y)))
   colnames(Phi) <- class_order
   
-  fit_prob <- ranger(y = y, x = x, probability = TRUE,
+  fit_prob <- ranger::ranger(y = y, x = x, probability = TRUE,
                      mtry = 7, min.node.size = 3, min.bucket = 1, 
                      seed = 123)  
   

@@ -21,7 +21,7 @@
 #include "utility.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 class DataDouble: public Data {
 public:
@@ -69,7 +69,7 @@ private:
   std::vector<double> y;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* DATADOUBLE_H_ */
 // #nocov end

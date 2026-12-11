@@ -68,7 +68,7 @@ Rcpp::List forestWeightsCpp(Rcpp::NumericMatrix train_leaf_ids,
     double count = 0;
   };
 
-  auto compute_weights = [&](ranger::uint begin, ranger::uint end) {
+  auto compute_weights = [&](okranger::uint begin, okranger::uint end) {
     for (R_xlen_t t = 0; t < n_trees; ++t) {
       std::unordered_map<std::size_t, Leaf> train_by_leaf;
       train_by_leaf.reserve(static_cast<std::size_t>(n_train));
@@ -80,7 +80,7 @@ Rcpp::List forestWeightsCpp(Rcpp::NumericMatrix train_leaf_ids,
           leaf.count += count;
         }
       }
-      for (ranger::uint i = begin; i < end; ++i) {
+      for (okranger::uint i = begin; i < end; ++i) {
         if (oob && counts[t * n_train + i] > 0) {
           continue;
         }
@@ -100,8 +100,8 @@ Rcpp::List forestWeightsCpp(Rcpp::NumericMatrix train_leaf_ids,
     unsigned int threads = num_threads == 0 ? std::thread::hardware_concurrency() :
         static_cast<unsigned int>(num_threads);
     threads = std::max(1u, std::min(threads, static_cast<unsigned int>(n_query)));
-    std::vector<ranger::uint> ranges;
-    ranger::equalSplit(ranges, 0, static_cast<ranger::uint>(n_query - 1), threads);
+    std::vector<okranger::uint> ranges;
+    okranger::equalSplit(ranges, 0, static_cast<okranger::uint>(n_query - 1), threads);
 
     if (threads == 1) {
       compute_weights(ranges[0], ranges[1]);

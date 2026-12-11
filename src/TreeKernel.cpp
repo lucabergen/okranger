@@ -10,7 +10,7 @@
 #include "ApproxFeatures.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 TreeKernel::TreeKernel(OutputRepresentation output_representation) :
     output_representation(output_representation) {
@@ -454,4 +454,4 @@ void TreeKernel::addImpurityImportance(size_t nodeID, size_t varID, double best_
   }
 }
 
-} // namespace ranger
+} // namespace okranger
