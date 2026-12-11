@@ -13,3 +13,4 @@ revdep/*
 src/RcppExports.cpp
 src/ranger.dll
 R/RcppExports.R
+.deutschlandgpt/README.md
