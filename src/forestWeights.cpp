@@ -1,14 +1,20 @@
 #include <Rcpp.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <exception>
 #include <limits>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
+#include "utility.h"
+
 // [[Rcpp::export]]
 Rcpp::List forestWeightsCpp(Rcpp::NumericMatrix train_leaf_ids,
-    Rcpp::NumericMatrix query_leaf_ids, Rcpp::NumericMatrix inbag_counts, bool oob) {
+    Rcpp::NumericMatrix query_leaf_ids, Rcpp::NumericMatrix inbag_counts, bool oob,
+    int num_threads) {
 
   const R_xlen_t n_train = train_leaf_ids.nrow();
   const R_xlen_t n_query = query_leaf_ids.nrow();
@@ -26,79 +32,105 @@ Rcpp::List forestWeightsCpp(Rcpp::NumericMatrix train_leaf_ids,
     Rcpp::stop("Matrix dimensions exceed the sparse-matrix index range.");
   }
 
-  // weight_totals[i][j] is the sum of tree-wise weights for query i and
-  // training sample j. Dividing by trees_used[i] gives w_j(x_i).
-  std::vector<std::unordered_map<R_xlen_t, double>> weight_totals(n_query);
+  if (num_threads < 0) {
+    Rcpp::stop("Number of threads must be non-negative.");
+  }
 
-  // Number of trees that contribute weights to each query
-  std::vector<int> trees_used(n_query, 0);
-
+  // Obtain raw pointers and validate inputs before starting worker threads.
+  const double* train_ids = REAL(train_leaf_ids);
+  const double* query_ids = REAL(query_leaf_ids);
+  const double* counts = REAL(inbag_counts);
   for (R_xlen_t t = 0; t < n_trees; ++t) {
-    // Group training samples by the leaf they reach in tree t (indexed by leaf ID)
-    std::unordered_map<std::size_t, std::vector<R_xlen_t>> train_by_leaf;
-    train_by_leaf.reserve(static_cast<std::size_t>(n_train));
-
     for (R_xlen_t j = 0; j < n_train; ++j) {
-      // inbag_counts(j, t) is how many times training sample j was drawn in tree t's bootstrap sample
-      const double inbag_count = inbag_counts(j, t);
-      if (!std::isfinite(inbag_count) || inbag_count < 0) {
+      const double count = counts[t * n_train + j];
+      if (!std::isfinite(count) || count < 0) {
         Rcpp::stop("Inbag counts must be finite and non-negative.");
       }
-
-      if (inbag_count > 0) {
-        const double leaf_id = train_leaf_ids(j, t);
-        if (!std::isfinite(leaf_id) || leaf_id < 0 || std::floor(leaf_id) != leaf_id) {
-          Rcpp::stop("Training terminal-node IDs must be finite non-negative integers.");
-        }
-        train_by_leaf[static_cast<std::size_t>(leaf_id)].push_back(j);
+      const double leaf_id = train_ids[t * n_train + j];
+      if (count > 0 && (!std::isfinite(leaf_id) || leaf_id < 0 ||
+          std::floor(leaf_id) != leaf_id)) {
+        Rcpp::stop("Training terminal-node IDs must be finite non-negative integers.");
       }
     }
-
-    // Group query samples by the leaf they reach in tree t (indexed by leaf id)
-    std::unordered_map<std::size_t, std::vector<R_xlen_t>> query_by_leaf;
-    query_by_leaf.reserve(static_cast<std::size_t>(n_query));
-
     for (R_xlen_t i = 0; i < n_query; ++i) {
-      const double leaf_id = query_leaf_ids(i, t);
+      const double leaf_id = query_ids[t * n_query + i];
       if (!std::isfinite(leaf_id) || leaf_id < 0 || std::floor(leaf_id) != leaf_id) {
         Rcpp::stop("Query terminal-node IDs must be finite non-negative integers.");
       }
-      query_by_leaf[static_cast<std::size_t>(leaf_id)].push_back(i);
     }
+  }
 
-    // For each query sample, find the training samples in the same leaf
-    for (auto query_group = query_by_leaf.begin();
-         query_group != query_by_leaf.end(); ++query_group) {
-      auto train_group = train_by_leaf.find(query_group->first);
-      if (train_group == train_by_leaf.end()) {
-        continue;
+  std::vector<std::unordered_map<R_xlen_t, double>> weight_totals(n_query);
+  std::vector<int> trees_used(n_query, 0);
+
+  struct Leaf {
+    std::vector<R_xlen_t> train_indices;
+    double count = 0;
+  };
+
+  auto compute_weights = [&](ranger::uint begin, ranger::uint end) {
+    for (R_xlen_t t = 0; t < n_trees; ++t) {
+      std::unordered_map<std::size_t, Leaf> train_by_leaf;
+      train_by_leaf.reserve(static_cast<std::size_t>(n_train));
+      for (R_xlen_t j = 0; j < n_train; ++j) {
+        const double count = counts[t * n_train + j];
+        if (count > 0) {
+          Leaf& leaf = train_by_leaf[static_cast<std::size_t>(train_ids[t * n_train + j])];
+          leaf.train_indices.push_back(j);
+          leaf.count += count;
+        }
       }
-
-      const std::vector<R_xlen_t>& train_ids = train_group->second;
-
-      // Sum the bootstrap counts of the in-bag training rows in this leaf.
-      // This is the denominator for the tree weights below.
-      double leaf_count = 0;
-      for (R_xlen_t j : train_ids) {
-        leaf_count += inbag_counts(j, t);
-      }
-      if (leaf_count <= 0) {
-        continue;
-      }
-
-      for (R_xlen_t i : query_group->second) {
-        // OOB weights use only trees that did not sample query i
-        if (oob && inbag_counts(i, t) > 0) {
+      for (ranger::uint i = begin; i < end; ++i) {
+        if (oob && counts[t * n_train + i] > 0) {
           continue;
         }
-
+        auto leaf = train_by_leaf.find(static_cast<std::size_t>(query_ids[t * n_query + i]));
+        if (leaf == train_by_leaf.end() || leaf->second.count <= 0) {
+          continue;
+        }
         ++trees_used[i];
-        std::unordered_map<R_xlen_t, double>& query_weights = weight_totals[i];
+        for (R_xlen_t j : leaf->second.train_indices) {
+          weight_totals[i][j] += counts[t * n_train + j] / leaf->second.count;
+        }
+      }
+    }
+  };
 
-        // Normalize j's in-bag count by the total in-bag count in the leaf
-        // shared with query i. This is j's weight from tree t.
-        for (R_xlen_t j : train_ids) {
-          query_weights[j] += inbag_counts(j, t) / leaf_count;
+  if (n_query > 0) {
+    unsigned int threads = num_threads == 0 ? std::thread::hardware_concurrency() :
+        static_cast<unsigned int>(num_threads);
+    threads = std::max(1u, std::min(threads, static_cast<unsigned int>(n_query)));
+    std::vector<ranger::uint> ranges;
+    ranger::equalSplit(ranges, 0, static_cast<ranger::uint>(n_query - 1), threads);
+
+    if (threads == 1) {
+      compute_weights(ranges[0], ranges[1]);
+    } else {
+      std::vector<std::thread> workers;
+      std::vector<std::exception_ptr> errors(threads);
+      workers.reserve(threads);
+      try {
+        for (unsigned int k = 0; k < threads; ++k) {
+          workers.emplace_back([&, k]() {
+            try {
+              compute_weights(ranges[k], ranges[k + 1]);
+            } catch (...) {
+              errors[k] = std::current_exception();
+            }
+          });
+        }
+      } catch (...) {
+        for (auto& worker : workers) {
+          worker.join();
+        }
+        throw;
+      }
+      for (auto& worker : workers) {
+        worker.join();
+      }
+      for (const auto& error : errors) {
+        if (error) {
+          std::rethrow_exception(error);
         }
       }
     }

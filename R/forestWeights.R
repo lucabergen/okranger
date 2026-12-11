@@ -25,11 +25,15 @@
 ##'   observations are used as queries. Must be \code{NULL} when \code{oob = TRUE}.
 ##' @param oob If \code{TRUE}, compute OOB weights for the training
 ##'   observations. Each training row must have at least one OOB tree.
+##' @param num.threads Number of threads to use. Defaults to 2. When set to
+##'   0, all available cores are used.
 ##' @return A sparse matrix with one row per query observation and one column
 ##'   per training observation. The matrix is a \code{dgCMatrix}.
 ##' @export
 getForestWeights <- function(object, training.data, 
-                             new.data = NULL, oob = FALSE) {
+                             new.data = NULL, oob = FALSE, num.threads = 2) {
+  num.threads <- .as_int_scalar(num.threads, "num.threads", "nonnegative")
+
   if (!inherits(object, "ranger")) {
     stop("`object` must be a fitted ranger model.")
   }
@@ -87,7 +91,8 @@ getForestWeights <- function(object, training.data,
   train.leafIDs <- predict(
     object = object,
     data = training.data,
-    type = "terminalNodes"
+    type = "terminalNodes",
+    num.threads = num.threads
   )$predictions
   
   if (no.new.data) {
@@ -96,7 +101,8 @@ getForestWeights <- function(object, training.data,
     new.leafIDs <- predict(
       object = object,
       data = new.data,
-      type = "terminalNodes"
+      type = "terminalNodes",
+      num.threads = num.threads
     )$predictions
   }
   
@@ -129,7 +135,8 @@ getForestWeights <- function(object, training.data,
     train_leaf_ids = train.leafIDs,
     query_leaf_ids = new.leafIDs,
     inbag_counts = inbag.counts,
-    oob = oob
+    oob = oob,
+    num_threads = num.threads
   )
   
   weights <- Matrix::sparseMatrix(

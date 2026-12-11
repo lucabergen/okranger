@@ -12,8 +12,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // forestWeightsCpp
-Rcpp::List forestWeightsCpp(Rcpp::NumericMatrix train_leaf_ids, Rcpp::NumericMatrix query_leaf_ids, Rcpp::NumericMatrix inbag_counts, bool oob);
-RcppExport SEXP _okranger_forestWeightsCpp(SEXP train_leaf_idsSEXP, SEXP query_leaf_idsSEXP, SEXP inbag_countsSEXP, SEXP oobSEXP) {
+Rcpp::List forestWeightsCpp(Rcpp::NumericMatrix train_leaf_ids, Rcpp::NumericMatrix query_leaf_ids, Rcpp::NumericMatrix inbag_counts, bool oob, int num_threads);
+RcppExport SEXP _okranger_forestWeightsCpp(SEXP train_leaf_idsSEXP, SEXP query_leaf_idsSEXP, SEXP inbag_countsSEXP, SEXP oobSEXP, SEXP num_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -21,7 +21,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type query_leaf_ids(query_leaf_idsSEXP);
     Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type inbag_counts(inbag_countsSEXP);
     Rcpp::traits::input_parameter< bool >::type oob(oobSEXP);
-    rcpp_result_gen = Rcpp::wrap(forestWeightsCpp(train_leaf_ids, query_leaf_ids, inbag_counts, oob));
+    Rcpp::traits::input_parameter< int >::type num_threads(num_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(forestWeightsCpp(train_leaf_ids, query_leaf_ids, inbag_counts, oob, num_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -164,7 +165,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_okranger_forestWeightsCpp", (DL_FUNC) &_okranger_forestWeightsCpp, 4},
+    {"_okranger_forestWeightsCpp", (DL_FUNC) &_okranger_forestWeightsCpp, 5},
     {"_okranger_rangerCpp", (DL_FUNC) &_okranger_rangerCpp, 54},
     {"_okranger_numSmaller", (DL_FUNC) &_okranger_numSmaller, 2},
     {"_okranger_randomObsNode", (DL_FUNC) &_okranger_randomObsNode, 3},

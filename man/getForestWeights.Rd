@@ -4,7 +4,13 @@
 \alias{getForestWeights}
 \title{Compute forest weights}
 \usage{
-getForestWeights(object, training.data, new.data = NULL, oob = FALSE)
+getForestWeights(
+  object,
+  training.data,
+  new.data = NULL,
+  oob = FALSE,
+  num.threads = 2
+)
 }
 \arguments{
 \item{object}{A fitted object of class \code{ranger}. It must contain a
@@ -19,6 +25,9 @@ observations are used as queries. Must be \code{NULL} when \code{oob = TRUE}.}
 
 \item{oob}{If \code{TRUE}, compute OOB weights for the training
 observations. Each training row must have at least one OOB tree.}
+
+\item{num.threads}{Number of threads to use. Defaults to 2. When set to
+0, all available cores are used.}
 }
 \value{
 A sparse matrix with one row per query observation and one column
