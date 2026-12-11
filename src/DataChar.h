@@ -21,7 +21,7 @@
 #include "utility.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 class DataChar: public Data {
 public:
@@ -69,7 +69,7 @@ private:
   std::vector<char> y;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* DATACHAR_H_ */
 // #nocov end

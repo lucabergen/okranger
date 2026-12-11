@@ -20,7 +20,7 @@
 
 #include "globals.h"
 
-namespace ranger {
+namespace okranger {
 
 class Data {
 public:
@@ -234,6 +234,6 @@ protected:
   bool any_na;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* DATA_H_ */

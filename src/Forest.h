@@ -26,7 +26,7 @@
 #include "Tree.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 struct ApproxFeatures;
 
@@ -297,6 +297,6 @@ protected:
 #endif
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* FOREST_H_ */

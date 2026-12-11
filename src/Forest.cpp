@@ -24,7 +24,7 @@
 #include "DataDouble.h"
 #include "DataFloat.h"
 
-namespace ranger {
+namespace okranger {
 
 Forest::Forest() :
     verbose_out(0), num_trees(DEFAULT_NUM_TREE), mtry(0), min_node_size({0}), min_bucket({0}), num_independent_variables(0), seed(0), num_samples(
@@ -1002,4 +1002,4 @@ void Forest::showProgress(std::string operation, size_t max_progress) {
   }
 }
 
-} // namespace ranger
+} // namespace okranger

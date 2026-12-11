@@ -1,113 +1,35 @@
-# -------------------------------------------------------------------------------
-#   This file is part of Ranger.
-#
-# Ranger is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# Ranger is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with Ranger. If not, see <http://www.gnu.org/licenses/>.
-#
-# Written by:
-#
-#   Marvin N. Wright
-# Institut fuer Medizinische Biometrie und Statistik
-# Universitaet zu Luebeck
-# Ratzeburger Allee 160
-# 23562 Luebeck
-# Germany
-#
-# http://www.imbs-luebeck.de
-# -------------------------------------------------------------------------------
-
-##' @export
-predictions <- function(x, ...)  UseMethod("predictions")
-
-##' Extract predictions of Ranger prediction object.
+##' Extract output kernel predictions.
 ##'
+##' Extract stored predictions from an okranger model or prediction object.
 ##'
-##' @title Ranger predictions
-##' @param x Ranger prediction object.
+##' @param x An okranger model or prediction.
 ##' @param ... Further arguments passed to or from other methods.
-##' @return Predictions: Classes for Classification forests, Numerical values for Regressions forests and the estimated survival functions for all individuals for Survival forests.
-##' @seealso \code{\link{ranger}}
-##' @author Marvin N. Wright
-##' @aliases predictions
+##' @return The stored predictions. The `as.data.frame` method returns a data
+##'   frame.
+##' @seealso [predict.okranger()]
 ##' @export
-predictions.ranger.prediction <- function(x, ...) {
-  if (!inherits(x, "ranger.prediction")) {
-    stop("Object ist no ranger.prediction object.")
+predictions <- function(x, ...) UseMethod("predictions")
+
+##' @rdname predictions
+##' @export
+predictions.okranger.prediction <- function(x, ...) {
+  if (is.null(x$predictions)) {
+    stop("No predictions found.")
   }
-  if (x$treetype == "Classification" || x$treetype == "Regression" || 
-      x$treetype == "Probability estimation" || x$treetype == "Output kernel regression") {
-    if (is.null(x$predictions)) {
-      stop("No predictions found.")
-    } else {
-      return(x$predictions)
-    }
-  } else if (x$treetype == "Survival") {
-    if (is.null(x$survival)) {
-      stop("No predictions found.")
-    } else {
-      return(x$survival)
-    }
-  } else {
-    stop("Unknown tree type.")
-  }
+  x$predictions
 }
 
-##' Extract training data predictions of Ranger object.
-##'
-##'
-##' @title Ranger predictions
-##' @param x Ranger object.
-##' @param ... Further arguments passed to or from other methods.
-##' @return Predictions: Classes for Classification forests, Numerical values for Regressions forests and the estimated survival functions for all individuals for Survival forests.
-##' @seealso \code{\link{ranger}}
-##' @author Marvin N. Wright
+##' @rdname predictions
 ##' @export
-predictions.ranger <- function(x, ...) {
-  if (!inherits(x, "ranger")) {
-    stop("Object ist no ranger object.")
+predictions.okranger <- function(x, ...) {
+  if (is.null(x$predictions)) {
+    stop("No training predictions found.")
   }
-  if (x$treetype == "Classification" || x$treetype == "Regression" || 
-      x$treetype == "Probability estimation" || x$treetype == "Output kernel regression") {
-    if (is.null(x$predictions)) {
-      stop("No predictions found.")
-    } else {
-      return(x$predictions)
-    }
-  } else if (x$treetype == "Survival") {
-    if (is.null(x$survival)) {
-      stop("No predictions found.")
-    } else {
-      return(x$survival)
-    }
-  } else {
-    stop("Unknown tree type.")
-  }
+  x$predictions
 }
 
+##' @rdname predictions
 ##' @export
-as.data.frame.ranger.prediction <- function(x, ...) {
-  if (x$treetype == "Survival") {
-    df <- data.frame(x$survival)
-    colnames(df) <- paste0("time=", x$unique.death.times)
-  } else if (x$treetype == "Probability estimation") {
-    df <- data.frame(x$predictions)
-  } else {
-    df <- data.frame(prediction = x$predictions)
-  }
-  
-  if (!is.null(x$se)) {
-    df$se <- x$se
-  }
-  
-  df
-} 
+as.data.frame.okranger.prediction <- function(x, ...) {
+  as.data.frame(predictions(x), ...)
+}

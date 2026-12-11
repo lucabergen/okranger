@@ -32,7 +32,7 @@
 #include "globals.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 /**
  * Returns whether first value (a) is less than second value (b). NaN treated as Inf.
@@ -576,6 +576,6 @@ inline bool checkInterrupt() {
 #endif
 
 }
-// namespace ranger
+// namespace okranger
 
 #endif /* UTILITY_H_ */

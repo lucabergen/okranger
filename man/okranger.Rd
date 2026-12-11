@@ -92,7 +92,7 @@ supplied.}
 \item{seed}{Random seed. If \code{NULL}, a seed is generated.}
 }
 \value{
-An object of class \code{"ranger"} containing the fitted model
+An object of class \code{"okranger"} containing the fitted model
   information. When \code{write.forest = TRUE}, the fitted forest is
   included. If \code{Phi} is supplied and \code{oob.error = TRUE}, the
   result also contains OOB predictions and the OOB prediction error.
@@ -148,5 +148,5 @@ fit_K <- okranger(
 
 }
 \seealso{
-\code{\link{ranger}}
+\code{\link{predict.okranger}}, \code{\link{getForestWeights}}
 }

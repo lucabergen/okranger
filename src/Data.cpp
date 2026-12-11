@@ -18,7 +18,7 @@
 #include "Data.h"
 #include "utility.h"
 
-namespace ranger {
+namespace okranger {
 
 Data::Data() :
     num_rows(0), num_rows_rounded(0), num_cols(0), snp_data(0), num_cols_no_snp(0), externalData(true), index_data(0), max_num_unique_values(
@@ -365,5 +365,5 @@ void Data::orderSnpLevels(bool corrected_importance) {
 }
 // #nocov end
 
-} // namespace ranger
+} // namespace okranger
 

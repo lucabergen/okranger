@@ -12,7 +12,7 @@ bibentry(bibtype = "Article",
   pages        = "1--17",
   doi          = "10.18637/jss.v077.i01",
 
-  header       = "To cite ranger in publications use:",
+  header       = "To acknowledge the inherited ranger implementation, cite:",
   textVersion  =
   paste("Marvin N. Wright, Andreas Ziegler (2017).",
         "ranger: A Fast Implementation of Random Forests for High Dimensional Data in C++ and R.",

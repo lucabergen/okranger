@@ -21,7 +21,7 @@
 #include "utility.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 class DataFloat: public Data {
 public:
@@ -69,7 +69,7 @@ private:
   std::vector<float> y;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* DATAFLOAT_H_ */
 // #nocov end

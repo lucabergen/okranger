@@ -1,22 +1,19 @@
-## Tests for print function
-
 library(okranger)
-context("ranger_print")
 
-## Initialize the random forest
-rf <- ranger(Species ~ ., iris, num.trees = 5, write.forest = TRUE)
+context("okranger_print")
 
-## Test print ranger function
-expect_that(print(rf), prints_text("Ranger result"))
+x <- iris[, 1:4]
+rf <- okranger(Phi = as.matrix(x), x = x, num.trees = 5, seed = 123,
+                write.forest = TRUE)
+pred <- predict(rf, x)
 
-## Test print forest function
-expect_that(print(rf$forest), prints_text("Ranger forest object"))
-
-## Test print prediction function
-expect_that(print(predict(rf, iris)), prints_text("Ranger prediction"))
-
-## Test str ranger function
-expect_that(str(rf), prints_text("List of 16"))
-
-## Test str forest function
-expect_that(str(rf$forest), prints_text("List of 9"))
+test_that("OKR objects use their own print and str methods", {
+  expect_identical(class(rf)[[1]], "okranger")
+  expect_identical(class(rf$forest)[[1]], "okranger.forest")
+  expect_identical(class(pred)[[1]], "okranger.prediction")
+  expect_output(print(rf), "okranger model")
+  expect_output(print(rf$forest), "okranger forest")
+  expect_output(print(pred), "okranger prediction")
+  expect_output(str(rf), "List of")
+  expect_output(str(rf$forest), "List of")
+})

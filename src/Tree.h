@@ -20,7 +20,7 @@
 #include "globals.h"
 #include "Data.h"
 
-namespace ranger {
+namespace okranger {
 
 struct ApproxFeatures;
 
@@ -258,6 +258,6 @@ protected:
   bool nan_go_right;
 };
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* TREE_H_ */

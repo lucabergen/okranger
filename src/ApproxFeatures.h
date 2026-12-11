@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace ranger {
+namespace okranger {
 
 class Data;
 
@@ -35,6 +35,6 @@ ApproxFeatures approximateFromFeatures(
     size_t d,
     double approx_tolerance);
 
-} // namespace ranger
+} // namespace okranger
 
 #endif /* APPROXFEATURES_H_ */

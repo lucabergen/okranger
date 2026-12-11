@@ -13,7 +13,7 @@ getForestWeights(
 )
 }
 \arguments{
-\item{object}{A fitted object of class \code{ranger}. It must contain a
+\item{object}{A fitted object of class \code{okranger}. It must contain a
 saved forest and in-bag counts (fit with \code{write.forest = TRUE} and
 \code{keep.inbag = TRUE}).}
 
@@ -35,7 +35,7 @@ A sparse matrix with one row per query observation and one column
 }
 \description{
 Compute the forest weight matrix for query observations and the training
-observations of a fitted ranger forest. For query observations
+observations of a fitted okranger forest. For query observations
 \eqn{x_1, \ldots, x_m}, the function returns an \eqn{m \times n} matrix
 \eqn{W}, where \eqn{W_{ij} = w_j(x_i)} is the weight assigned to training
 observation \eqn{j} for query observation \eqn{i}. Rows correspond to
